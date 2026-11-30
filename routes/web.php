@@ -1,0 +1,129 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
+
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\KaryawanController;
+use App\Http\Controllers\KriteriaController;
+use App\Http\Controllers\PenilaianController;
+use App\Http\Controllers\SawController;
+use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\KaryawanDashboardController;
+
+Route::get('/', function () {
+
+    return view('welcome');
+
+});
+
+
+// ======================
+// ADMIN
+// ======================
+
+Route::middleware(['auth'])->group(function () {
+
+    Route::get(
+        '/dashboard',
+        [DashboardController::class, 'index']
+    )->name('dashboard');
+
+    Route::resource(
+        'karyawan',
+        KaryawanController::class
+    );
+
+    Route::resource(
+        'kriteria',
+        KriteriaController::class
+    );
+
+    Route::resource(
+        'penilaian',
+        PenilaianController::class
+    );
+
+Route::resource(
+    'ranking',
+    SawController::class
+);
+
+
+    Route::get(
+        '/laporan',
+        [LaporanController::class, 'index']
+    );
+
+});
+
+
+// ======================
+// KARYAWAN
+// ======================
+
+Route::middleware(['auth', 'role:karyawan'])->group(function () {
+
+    Route::get(
+        '/dashboard-karyawan',
+        [KaryawanDashboardController::class, 'index']
+    );
+
+    Route::get('/ranking-karyawan', function () {
+
+    $user = Auth::user();
+
+    // Pastikan ranking selalu sama dengan hasil hitung SAW terbaru
+    \App\Services\SawService::sinkron();
+
+    // Ambil semua ranking
+    $hasil = \App\Models\HasilRanking::orderBy(
+        'hasil_akhir',
+        'desc'
+    )->get();
+
+    $rankingSaya = null;
+
+    // Cari ranking user login
+    foreach ($hasil as $index => $item) {
+
+        if (
+            strtolower($item->nama)
+            ==
+            strtolower($user->name)
+        ) {
+
+            // Tambahkan ranking otomatis
+            $item->ranking = $index + 1;
+
+            $rankingSaya = $item;
+
+            break;
+        }
+    }
+
+    return view(
+        'karyawan.ranking',
+        ['hasil' => $rankingSaya]
+    );
+
+});
+
+Route::get('/profil-karyawan', function () {
+
+    return view('karyawan.profil');
+
+});
+
+});
+
+
+
+Route::post(
+    '/update-profil',
+    [ProfileController::class, 'updateProfil']
+);
+
+
+require __DIR__.'/auth.php';
