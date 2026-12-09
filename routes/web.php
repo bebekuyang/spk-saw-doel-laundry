@@ -7,6 +7,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\KaryawanController;
 use App\Http\Controllers\KriteriaController;
 use App\Http\Controllers\PenilaianController;
+use App\Http\Controllers\PerhitunganController;
 use App\Http\Controllers\SawController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\DashboardController;
@@ -23,7 +24,7 @@ Route::get('/', function () {
 // ADMIN
 // ======================
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get(
         '/dashboard',
@@ -45,11 +46,15 @@ Route::middleware(['auth'])->group(function () {
         PenilaianController::class
     );
 
-Route::resource(
-    'ranking',
-    SawController::class
-);
+    Route::get(
+        '/perhitungan',
+        [PerhitunganController::class, 'index']
+    )->name('perhitungan');
 
+    Route::resource(
+        'ranking',
+        SawController::class
+    )->only(['index']);
 
     Route::get(
         '/laporan',
@@ -72,58 +77,61 @@ Route::middleware(['auth', 'role:karyawan'])->group(function () {
 
     Route::get('/ranking-karyawan', function () {
 
-    $user = Auth::user();
+        $user = Auth::user();
 
-    // Pastikan ranking selalu sama dengan hasil hitung SAW terbaru
-    \App\Services\SawService::sinkron();
+        // Pastikan ranking selalu sama dengan hasil hitung SAW terbaru
+        \App\Services\SawService::sinkron();
 
-    // Ambil semua ranking
-    $hasil = \App\Models\HasilRanking::orderBy(
-        'hasil_akhir',
-        'desc'
-    )->get();
+        // Ambil semua ranking
+        $hasil = \App\Models\HasilRanking::orderBy(
+            'hasil_akhir',
+            'desc'
+        )->get();
 
-    $rankingSaya = null;
+        $rankingSaya = null;
 
-    // Cari ranking user login
-    foreach ($hasil as $index => $item) {
+        // Cari ranking user login
+        foreach ($hasil as $index => $item) {
 
-        if (
-            strtolower($item->nama)
-            ==
-            strtolower($user->name)
-        ) {
+            if (
+                strtolower($item->nama)
+                ==
+                strtolower($user->name)
+            ) {
 
-            // Tambahkan ranking otomatis
-            $item->ranking = $index + 1;
+                // Tambahkan ranking otomatis
+                $item->ranking = $index + 1;
 
-            $rankingSaya = $item;
+                $rankingSaya = $item;
 
-            break;
+                break;
+            }
         }
-    }
 
-    return view(
-        'karyawan.ranking',
-        ['hasil' => $rankingSaya]
-    );
+        return view(
+            'karyawan.ranking',
+            ['hasil' => $rankingSaya]
+        );
+
+    });
+
+    Route::get('/profil-karyawan', function () {
+
+        return view('karyawan.profil');
+
+    });
 
 });
 
-Route::get('/profil-karyawan', function () {
 
-    return view('karyawan.profil');
-
-});
-
-});
-
-
+// ======================
+// PROFIL (semua user yang login)
+// ======================
 
 Route::post(
     '/update-profil',
     [ProfileController::class, 'updateProfil']
-);
+)->middleware('auth');
 
 
 require __DIR__.'/auth.php';

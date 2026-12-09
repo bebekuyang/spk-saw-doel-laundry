@@ -12,12 +12,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('hasil_rankings', function (Blueprint $table) {
-    $table->id();
-    $table->foreignId('karyawan_id')->constrained()->onDelete('cascade');
-    $table->double('nilai_preferensi');
-    $table->integer('peringkat');
-    $table->timestamps();
-});
+            $table->id();
+            $table->string('nama');
+            $table->double('hasil_akhir');
+            $table->timestamps();
+        });
     }
 
     /**

@@ -55,12 +55,19 @@
 
                     </a>
 
+                    <a href="/perhitungan"
+                       class="text-gray-700 dark:text-gray-200 hover:text-blue-500">
+
+                        Perhitungan
+
+                    </a>
+
                     <a href="/ranking"
-   class="text-gray-700 dark:text-gray-200 hover:text-blue-500">
+                       class="text-gray-700 dark:text-gray-200 hover:text-blue-500">
 
-    Ranking
+                        Ranking
 
-</a>   
+                    </a>
 
                     <a href="/laporan"
                        class="text-gray-700 dark:text-gray-200 hover:text-blue-500">
