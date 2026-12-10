@@ -58,8 +58,17 @@
 
                     <div class="mb-4">
                         <label>Foto</label>
+                        @if($karyawan->foto)
+                            <img id="foto-preview" src="{{ Storage::url($karyawan->foto) }}"
+                                class="block w-24 h-24 object-cover rounded mb-2" alt="Foto karyawan">
+                        @else
+                            <img id="foto-preview"
+                                class="hidden w-24 h-24 object-cover rounded mb-2" alt="Pratinjau foto">
+                        @endif
                         <input type="file"
                             name="foto"
+                            id="foto-input"
+                            accept="image/png,image/jpeg"
                             class="w-full border rounded p-2">
                     </div>
 
@@ -74,5 +83,17 @@
 
         </div>
     </div>
+
+    <script>
+    document.getElementById('foto-input').addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        const preview = document.getElementById('foto-preview');
+
+        if (!file) { preview.classList.add('hidden'); return; }
+
+        preview.src = URL.createObjectURL(file);
+        preview.classList.remove('hidden');
+    });
+    </script>
 
 </x-app-layout>

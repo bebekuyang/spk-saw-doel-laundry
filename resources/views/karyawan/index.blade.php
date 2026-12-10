@@ -51,9 +51,14 @@
                         </td>
                         <td class="px-6 py-4">
                             <div class="flex items-center gap-3">
+                                @if($item->foto)
+                                <img src="{{ Storage::url($item->foto) }}" alt="{{ $item->nama_karyawan }}"
+                                    class="w-8 h-8 rounded-full object-cover shrink-0">
+                                @else
                                 <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0">
                                     {{ strtoupper(substr($item->nama_karyawan, 0, 1)) }}
                                 </div>
+                                @endif
                                 <span class="font-semibold text-slate-800">{{ $item->nama_karyawan }}</span>
                             </div>
                         </td>

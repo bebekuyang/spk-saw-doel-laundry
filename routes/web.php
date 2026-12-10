@@ -118,7 +118,12 @@ Route::middleware(['auth', 'role:karyawan'])->group(function () {
 
     Route::get('/profil-karyawan', function () {
 
-        return view('karyawan.profil');
+        $karyawan = \App\Models\Karyawan::where(
+            'nama_karyawan',
+            Auth::user()->name
+        )->first();
+
+        return view('karyawan.profil', compact('karyawan'));
 
     });
 
