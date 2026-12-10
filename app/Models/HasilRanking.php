@@ -12,7 +12,17 @@ class HasilRanking extends Model
     protected $fillable = [
 
         'nama',
+        'periode',
         'hasil_akhir'
 
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (HasilRanking $ranking) {
+            if (empty($ranking->periode)) {
+                $ranking->periode = now()->format('Y-m');
+            }
+        });
+    }
 }

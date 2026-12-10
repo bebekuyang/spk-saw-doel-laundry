@@ -75,18 +75,19 @@ Route::middleware(['auth', 'role:karyawan'])->group(function () {
         [KaryawanDashboardController::class, 'index']
     );
 
-    Route::get('/ranking-karyawan', function () {
+    Route::get('/ranking-karyawan', function (\Illuminate\Http\Request $request) {
 
         $user = Auth::user();
 
-        // Pastikan ranking selalu sama dengan hasil hitung SAW terbaru
-        \App\Services\SawService::sinkron();
+        $periode = \App\Services\SawService::periodeAktif($request->query('periode'));
 
-        // Ambil semua ranking
-        $hasil = \App\Models\HasilRanking::orderBy(
-            'hasil_akhir',
-            'desc'
-        )->get();
+        // Pastikan ranking selalu sama dengan hasil hitung SAW terbaru
+        \App\Services\SawService::sinkron($periode);
+
+        // Ambil semua ranking periode ini
+        $hasil = \App\Models\HasilRanking::where('periode', $periode)
+            ->orderBy('hasil_akhir', 'desc')
+            ->get();
 
         $rankingSaya = null;
 
@@ -110,7 +111,7 @@ Route::middleware(['auth', 'role:karyawan'])->group(function () {
 
         return view(
             'karyawan.ranking',
-            ['hasil' => $rankingSaya]
+            ['hasil' => $rankingSaya, 'periode' => $periode]
         );
 
     });

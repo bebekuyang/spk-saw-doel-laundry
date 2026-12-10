@@ -8,6 +8,11 @@
             <p class="text-sm text-stone-500 mt-1">Langkah demi langkah dari data penilaian sampai peringkat akhir</p>
         </div>
         <div class="flex items-center gap-3">
+            @include('partials.periode')
+            <a href="{{ url('/laporan') }}?periode={{ $periode }}"
+               class="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold px-4 py-2 rounded-full transition">
+                Cetak PDF
+            </a>
             <a href="#simulasi"
                class="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold px-4 py-2 rounded-full transition">
                 Coba Kalkulator

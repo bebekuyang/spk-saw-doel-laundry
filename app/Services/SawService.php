@@ -9,6 +9,45 @@ use App\Models\Penilaian;
 
 class SawService
 {
+    public const FORMAT_PERIODE = 'Y-m';
+
+    /**
+     * Validasi periode (YYYY-MM). Kalau kosong/tidak valid, pakai bulan berjalan.
+     */
+    public static function periodeAktif(?string $periode = null): string
+    {
+        if ($periode && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $periode)) {
+            return $periode;
+        }
+
+        return now()->format(self::FORMAT_PERIODE);
+    }
+
+    /**
+     * Daftar periode yang punya data (penilaian/ranking) + bulan berjalan.
+     */
+    public static function daftarPeriode(): array
+    {
+        return Penilaian::query()->distinct()->pluck('periode')
+            ->merge(HasilRanking::query()->distinct()->pluck('periode'))
+            ->push(now()->format(self::FORMAT_PERIODE))
+            ->filter()
+            ->unique()
+            ->sortDesc()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Label periode, contoh: "Desember 2026".
+     */
+    public static function labelPeriode(string $periode): string
+    {
+        return \Carbon\Carbon::createFromFormat(self::FORMAT_PERIODE, $periode)
+            ->locale('id')
+            ->translatedFormat('F Y');
+    }
+
     /**
      * Hitung nilai preferensi (Vi) SAW untuk semua karyawan.
      * Satu-satunya tempat perhitungan SAW: dipakai Dashboard, Ranking, dan Laporan.
@@ -16,11 +55,12 @@ class SawService
      * rij = xij / max(xij)   (benefit)   |   rij = min(xij) / xij   (cost)
      * Vi  = sum(wj * rij)    dengan wj = bobot / total bobot
      */
-    public static function hitung(): array
+    public static function hitung(?string $periode = null): array
     {
+        $periode    = self::periodeAktif($periode);
         $karyawan   = Karyawan::all();
         $kriteria   = Kriteria::all();
-        $penilaian  = Penilaian::all()->groupBy('kriteria_id');
+        $penilaian  = Penilaian::where('periode', $periode)->get()->groupBy('kriteria_id');
         $totalBobot = (float) $kriteria->sum('bobot');
 
         $hasil = [];
@@ -65,11 +105,12 @@ class SawService
      * Rincian langkah SAW (matriks keputusan, normalisasi, preferensi)
      * untuk ditampilkan di halaman Perhitungan.
      */
-    public static function detail(): array
+    public static function detail(?string $periode = null): array
     {
+        $periode    = self::periodeAktif($periode);
         $karyawan   = Karyawan::orderBy('id')->get();
         $kriteria   = Kriteria::orderBy('id')->get();
-        $penilaian  = Penilaian::all();
+        $penilaian  = Penilaian::where('periode', $periode)->get();
         $totalBobot = (float) $kriteria->sum('bobot');
 
         // Matriks keputusan X[karyawan_id][kriteria_id]
@@ -138,23 +179,27 @@ class SawService
             'maks',
             'min',
             'r',
-            'ranking'
+            'ranking',
+            'periode'
         );
     }
 
     /**
      * Tulis hasil hitung ke tabel hasil_rankings supaya halaman Ranking
-     * selalu sama dengan Dashboard dan Laporan.
+     * selalu sama dengan Dashboard dan Laporan. Hanya periode yang dipilih
+     * yang ditimpa, periode lain tetap aman.
      */
-    public static function sinkron(): void
+    public static function sinkron(?string $periode = null): void
     {
-        $hasil = self::hitung();
+        $periode = self::periodeAktif($periode);
+        $hasil   = self::hitung($periode);
 
-        HasilRanking::query()->delete();
+        HasilRanking::where('periode', $periode)->delete();
 
         foreach ($hasil as $h) {
             HasilRanking::create([
                 'nama'        => $h['nama'],
+                'periode'     => $periode,
                 'hasil_akhir' => $h['nilai'],
             ]);
         }

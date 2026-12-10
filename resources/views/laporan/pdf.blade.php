@@ -1,6 +1,7 @@
 @php
     $terbaik = $hasil[0] ?? null;
     $tanggal = \Carbon\Carbon::now()->locale('id')->translatedFormat('d F Y');
+    $labelPeriode = \Carbon\Carbon::createFromFormat('Y-m', $periode)->locale('id')->translatedFormat('F Y');
     $warna = [1 => '#fef3c7', 2 => '#e5e7eb', 3 => '#fde4cf'];
 @endphp
 <!DOCTYPE html>
@@ -204,7 +205,7 @@
     </table>
 
     <div class="judul">Laporan Ranking Karyawan Terbaik</div>
-    <div class="subjudul">Perhitungan menggunakan metode Simple Additive Weighting (SAW)</div>
+    <div class="subjudul">Perhitungan menggunakan metode Simple Additive Weighting (SAW) &middot; Periode {{ $labelPeriode }}</div>
 
     @if($terbaik)
         <table class="terbaik">

@@ -69,7 +69,7 @@
 
                     </a>
 
-                    <a href="/laporan"
+                    <a href="{{ url('/laporan') }}?periode={{ request('periode', now()->format('Y-m')) }}"
                        class="text-gray-700 dark:text-gray-200 hover:text-blue-500">
 
                         Laporan
