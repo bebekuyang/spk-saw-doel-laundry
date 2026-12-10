@@ -11,6 +11,15 @@ const mesin3d = document.getElementById("mesin-3d");
 
 if (mesin3d) {
     import("./mesin-cuci.js")
-        .then((modul) => modul.mulaiMesinCuci(mesin3d))
-        .catch(() => {});
+        .then((modul) => {
+            const berhasil = modul.mulaiMesinCuci(mesin3d);
+            if (!berhasil) {
+                console.warn(
+                    "Mesin 3D tidak jalan: WebGL tidak tersedia, pakai ilustrasi SVG.",
+                );
+            }
+        })
+        .catch((error) => {
+            console.error("Mesin 3D gagal dimuat:", error);
+        });
 }

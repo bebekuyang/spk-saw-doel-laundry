@@ -57,7 +57,13 @@
         .hero h1 { font-size: clamp(38px, 5.4vw, 62px); margin-bottom: 20px; }
         .hero p { font-size: 18px; color: var(--denim-soft); max-width: 52ch; margin-bottom: 32px; }
         .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
-        .machine { width: 100%; max-width: 400px; justify-self: center; }
+
+        /* mesin cuci (3D, dengan SVG sebagai cadangan) */
+        .machine-wrap { width: 100%; max-width: 400px; justify-self: center; }
+        .machine { width: 100%; aspect-ratio: 360 / 430; }
+        .machine svg { width: 100%; height: 100%; display: block; }
+        .machine-hint { display: none; text-align: center; font-size: 13px; color: var(--denim-soft); margin-top: 6px; }
+        .machine-wrap.is-3d .machine-hint { display: block; }
         .drum { transform-origin: 180px 252px; animation: spin 14s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -104,7 +110,7 @@
         @media (max-width: 860px) {
             .hero, .criteria { grid-template-columns: 1fr; gap: 36px; }
             .hero { padding-block: 36px 56px; }
-            .machine { max-width: 300px; order: -1; }
+            .machine-wrap { max-width: 300px; order: -1; }
             .steps { grid-template-columns: 1fr; border-top: 0; }
             .step, .step + .step { border-left: 0; padding: 22px 0; margin: 0; border-top: 3px dashed var(--orange); }
             .feat-list { grid-template-columns: 1fr; }
@@ -152,37 +158,42 @@
                 </div>
             </div>
 
-            <svg class="machine" viewBox="0 0 360 430" role="img" aria-label="Ilustrasi mesin cuci">
-                <rect x="30" y="396" width="34" height="22" rx="6" fill="#CF5410"/>
-                <rect x="296" y="396" width="34" height="22" rx="6" fill="#CF5410"/>
-                <rect x="20" y="20" width="320" height="386" rx="32" fill="#F26B1D"/>
-                <rect x="20" y="20" width="320" height="92" rx="32" fill="#CF5410"/>
-                <rect x="20" y="80" width="320" height="32" fill="#CF5410"/>
-                <circle cx="70" cy="66" r="16" fill="#FFF0E3"/>
-                <rect x="66" y="52" width="8" height="14" rx="3" fill="#1F2D4A"/>
-                <circle cx="116" cy="66" r="16" fill="#FFF0E3"/>
-                <rect x="112" y="52" width="8" height="14" rx="3" fill="#1F2D4A" transform="rotate(50 116 66)"/>
-                <rect x="206" y="48" width="104" height="36" rx="10" fill="#1F2D4A"/>
-                <circle cx="224" cy="66" r="5" fill="#FFC93C"/>
-                <rect x="238" y="62" width="60" height="8" rx="4" fill="#BFE0FF"/>
-                <circle cx="180" cy="252" r="118" fill="#FFF0E3"/>
-                <circle cx="180" cy="252" r="104" fill="#1F2D4A"/>
-                <circle cx="180" cy="252" r="92" fill="#BFE0FF"/>
-                <clipPath id="porthole"><circle cx="180" cy="252" r="92"/></clipPath>
-                <g clip-path="url(#porthole)">
-                    <g class="drum">
-                        <rect x="118" y="200" width="70" height="46" rx="12" fill="#FFFFFF"/>
-                        <rect x="176" y="268" width="74" height="42" rx="12" fill="#FFC93C"/>
-                        <rect x="126" y="276" width="52" height="40" rx="12" fill="#F26B1D"/>
-                        <rect x="196" y="204" width="56" height="44" rx="12" fill="#FFFFFF" opacity=".9"/>
-                        <circle cx="160" cy="236" r="9" fill="#FFFFFF" opacity=".75"/>
-                        <circle cx="218" cy="262" r="6" fill="#FFFFFF" opacity=".75"/>
-                        <circle cx="146" cy="296" r="5" fill="#FFFFFF" opacity=".75"/>
-                        <circle cx="236" cy="228" r="7" fill="#FFFFFF" opacity=".75"/>
-                    </g>
-                    <path d="M120 200 A92 92 0 0 1 200 162" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" fill="none" opacity=".55"/>
-                </g>
-            </svg>
+            <div class="machine-wrap">
+                <div id="mesin-3d" class="machine">
+                    <svg viewBox="0 0 360 430" role="img" aria-label="Ilustrasi mesin cuci">
+                        <rect x="30" y="396" width="34" height="22" rx="6" fill="#CF5410"/>
+                        <rect x="296" y="396" width="34" height="22" rx="6" fill="#CF5410"/>
+                        <rect x="20" y="20" width="320" height="386" rx="32" fill="#F26B1D"/>
+                        <rect x="20" y="20" width="320" height="92" rx="32" fill="#CF5410"/>
+                        <rect x="20" y="80" width="320" height="32" fill="#CF5410"/>
+                        <circle cx="70" cy="66" r="16" fill="#FFF0E3"/>
+                        <rect x="66" y="52" width="8" height="14" rx="3" fill="#1F2D4A"/>
+                        <circle cx="116" cy="66" r="16" fill="#FFF0E3"/>
+                        <rect x="112" y="52" width="8" height="14" rx="3" fill="#1F2D4A" transform="rotate(50 116 66)"/>
+                        <rect x="206" y="48" width="104" height="36" rx="10" fill="#1F2D4A"/>
+                        <circle cx="224" cy="66" r="5" fill="#FFC93C"/>
+                        <rect x="238" y="62" width="60" height="8" rx="4" fill="#BFE0FF"/>
+                        <circle cx="180" cy="252" r="118" fill="#FFF0E3"/>
+                        <circle cx="180" cy="252" r="104" fill="#1F2D4A"/>
+                        <circle cx="180" cy="252" r="92" fill="#BFE0FF"/>
+                        <clipPath id="porthole"><circle cx="180" cy="252" r="92"/></clipPath>
+                        <g clip-path="url(#porthole)">
+                            <g class="drum">
+                                <rect x="118" y="200" width="70" height="46" rx="12" fill="#FFFFFF"/>
+                                <rect x="176" y="268" width="74" height="42" rx="12" fill="#FFC93C"/>
+                                <rect x="126" y="276" width="52" height="40" rx="12" fill="#F26B1D"/>
+                                <rect x="196" y="204" width="56" height="44" rx="12" fill="#FFFFFF" opacity=".9"/>
+                                <circle cx="160" cy="236" r="9" fill="#FFFFFF" opacity=".75"/>
+                                <circle cx="218" cy="262" r="6" fill="#FFFFFF" opacity=".75"/>
+                                <circle cx="146" cy="296" r="5" fill="#FFFFFF" opacity=".75"/>
+                                <circle cx="236" cy="228" r="7" fill="#FFFFFF" opacity=".75"/>
+                            </g>
+                            <path d="M120 200 A92 92 0 0 1 200 162" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" fill="none" opacity=".55"/>
+                        </g>
+                    </svg>
+                </div>
+                <p class="machine-hint">Geser untuk memutar mesin cuci</p>
+            </div>
         </section>
 
         <section class="band" id="cara-kerja">
