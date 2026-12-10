@@ -70,3 +70,18 @@ if (piala3d) {
             console.error("Piala 3D gagal dimuat:", error);
         });
 }
+
+// Medali 3D di kartu "Ranking Anda" dashboard karyawan
+const medali3d = document.getElementById("medali-3d");
+
+if (medali3d) {
+    import("./medali-3d.js")
+        .then((modul) => {
+            if (!modul.mulaiMedali3d(medali3d)) {
+                console.warn("Medali 3D tidak jalan, pakai ikon biasa.");
+            }
+        })
+        .catch((error) => {
+            console.error("Medali 3D gagal dimuat:", error);
+        });
+}
