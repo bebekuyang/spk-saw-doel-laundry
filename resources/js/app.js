@@ -6,10 +6,11 @@ window.Alpine = Alpine;
 
 Alpine.start();
 
-// Mesin cuci 3D di halaman depan (dimuat hanya kalau elemennya ada)
+// Mesin cuci 3D di halaman depan dan halaman login
+// (dimuat hanya kalau elemennya ada dan sedang tampil)
 const mesin3d = document.getElementById("mesin-3d");
 
-if (mesin3d) {
+if (mesin3d && mesin3d.offsetParent !== null) {
     import("./mesin-cuci.js")
         .then((modul) => {
             const berhasil = modul.mulaiMesinCuci(mesin3d);
