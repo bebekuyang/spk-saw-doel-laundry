@@ -44,7 +44,8 @@
 
         <div class="mb-3">
             <label>Foto Karyawan</label>
-            <input type="file" name="foto" class="form-control">
+            <input type="file" name="foto" id="foto-input" accept="image/png,image/jpeg" class="form-control">
+            <img id="foto-preview" class="mt-3 rounded d-none" style="width: 140px; height: 140px; object-fit: cover;" alt="Pratinjau foto">
         </div>
 
         <button type="submit" class="btn btn-primary">
@@ -54,6 +55,18 @@
     </form>
 
 </div>
+
+<script>
+document.getElementById('foto-input').addEventListener('change', function (e) {
+    const file = e.target.files[0];
+    const preview = document.getElementById('foto-preview');
+
+    if (!file) { preview.classList.add('d-none'); return; }
+
+    preview.src = URL.createObjectURL(file);
+    preview.classList.remove('d-none');
+});
+</script>
 
 </body>
 </html>

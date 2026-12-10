@@ -4,16 +4,23 @@
 
     <div>
         <h1 class="text-2xl font-bold text-slate-800">Profil Saya</h1>
-        <p class="text-sm text-slate-500 mt-1">Perbarui informasi akun Anda</p>
+        <p class="text-sm text-slate-500 mt-1">Perbarui informasi akun dan foto profil Anda</p>
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
 
         <div class="bg-gradient-to-r from-indigo-600 to-purple-600 h-24 relative">
             <div class="absolute -bottom-8 left-6">
-                <div class="w-16 h-16 rounded-2xl bg-white shadow-lg flex items-center justify-center text-2xl font-extrabold text-indigo-600 border-4 border-white">
-                    {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                </div>
+                @if($karyawan && $karyawan->foto)
+                    <img id="foto-preview" src="{{ Storage::url($karyawan->foto) }}" alt="Foto profil"
+                        class="w-16 h-16 rounded-2xl bg-white shadow-lg object-cover border-4 border-white">
+                @else
+                    <div id="foto-initial" class="w-16 h-16 rounded-2xl bg-white shadow-lg flex items-center justify-center text-2xl font-extrabold text-indigo-600 border-4 border-white">
+                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                    </div>
+                    <img id="foto-preview" src="" alt="Foto profil"
+                        class="hidden w-16 h-16 rounded-2xl bg-white shadow-lg object-cover border-4 border-white">
+                @endif
             </div>
         </div>
 
@@ -28,10 +35,18 @@
             </div>
             @endif
 
-            <form method="POST" action="/update-profil">
+            <form method="POST" action="/update-profil" enctype="multipart/form-data">
                 @csrf
-                @method('PUT')
                 <div class="space-y-5">
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Foto Profil</label>
+                        <input type="file" name="foto" id="foto-input" accept="image/png,image/jpeg"
+                               class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-600
+                                      file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-indigo-50 file:text-indigo-700 file:font-semibold">
+                        <p class="text-xs text-slate-400 mt-2">JPG atau PNG, maksimal 2MB. Pratinjau muncul otomatis sebelum disimpan.</p>
+                        @error('foto') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
 
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Nama Lengkap</label>
@@ -66,5 +81,20 @@
     </div>
 
 </div>
+
+<script>
+document.getElementById('foto-input').addEventListener('change', function (e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const preview = document.getElementById('foto-preview');
+    const initial = document.getElementById('foto-initial');
+
+    preview.src = URL.createObjectURL(file);
+    preview.classList.remove('hidden');
+
+    if (initial) initial.classList.add('hidden');
+});
+</script>
 
 </x-app-layout>
