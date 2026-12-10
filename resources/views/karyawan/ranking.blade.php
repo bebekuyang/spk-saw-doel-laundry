@@ -2,9 +2,12 @@
 
 <div class="space-y-6">
 
-    <div>
-        <h1 class="text-2xl font-bold text-stone-800">Ranking Saya</h1>
-        <p class="text-sm text-stone-500 mt-1">Hasil evaluasi kinerja berdasarkan metode SAW</p>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-bold text-stone-800">Ranking Saya</h1>
+            <p class="text-sm text-stone-500 mt-1">Hasil evaluasi kinerja berdasarkan metode SAW</p>
+        </div>
+        @include('partials.periode')
     </div>
 
     @if($hasil)

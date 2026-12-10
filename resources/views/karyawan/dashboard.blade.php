@@ -15,6 +15,11 @@
         </div>
     </div>
 
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm font-medium text-stone-500">Periode: {{ \Carbon\Carbon::createFromFormat('Y-m', $periode)->locale('id')->translatedFormat('F Y') }}</p>
+        @include('partials.periode')
+    </div>
+
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
         <div class="bg-white rounded-2xl border border-stone-100 shadow-sm p-6 flex items-center gap-5">

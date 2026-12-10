@@ -7,10 +7,13 @@
             <h1 class="text-2xl font-bold text-stone-800">Dashboard Admin</h1>
             <p class="text-sm text-stone-500 mt-1">Ringkasan sistem pendukung keputusan kinerja karyawan</p>
         </div>
-        <span class="inline-flex items-center gap-2 bg-orange-50 text-orange-700 text-xs font-semibold px-4 py-2 rounded-full border border-orange-100">
-            <span class="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></span>
-            Metode SAW Aktif
-        </span>
+        <div class="flex items-center gap-3">
+            @include('partials.periode')
+            <span class="inline-flex items-center gap-2 bg-orange-50 text-orange-700 text-xs font-semibold px-4 py-2 rounded-full border border-orange-100">
+                <span class="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></span>
+                Metode SAW Aktif
+            </span>
+        </div>
     </div>
 
     <!-- Stat Cards -->

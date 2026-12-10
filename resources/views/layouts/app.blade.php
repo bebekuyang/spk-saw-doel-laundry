@@ -150,7 +150,7 @@
                     Ranking SAW
                 </a>
 
-                <a href="{{ url('/laporan') }}"
+                <a href="{{ url('/laporan') }}?periode={{ request('periode', now()->format('Y-m')) }}"
                    class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-stone-300 hover:bg-white/10 hover:text-white transition-all duration-200">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

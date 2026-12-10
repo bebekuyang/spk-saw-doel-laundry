@@ -5,11 +5,21 @@
     <div class="flex items-center justify-between">
         <div>
             <h1 class="text-2xl font-bold text-stone-800">Ranking Karyawan SAW</h1>
-            <p class="text-sm text-stone-500 mt-1">Hasil perhitungan Simple Additive Weighting</p>
+            <p class="text-sm text-stone-500 mt-1">Hasil perhitungan Simple Additive Weighting &middot; Periode {{ \Carbon\Carbon::createFromFormat('Y-m', $periode)->locale('id')->translatedFormat('F Y') }}</p>
         </div>
-        <span class="inline-flex items-center gap-2 bg-orange-50 text-orange-700 text-xs font-semibold px-4 py-2 rounded-full border border-orange-200">
-            Metode SAW
-        </span>
+        <div class="flex items-center gap-3">
+            @include('partials.periode')
+            <a href="{{ url('/laporan') }}?periode={{ $periode }}"
+               class="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold px-4 py-2 rounded-full transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M4 4v12a2 2 0 002 2h12a2 2 0 002-2V4" />
+                </svg>
+                Cetak PDF
+            </a>
+            <span class="inline-flex items-center gap-2 bg-orange-50 text-orange-700 text-xs font-semibold px-4 py-2 rounded-full border border-orange-200">
+                Metode SAW
+            </span>
+        </div>
     </div>
 
     @if(session('success'))

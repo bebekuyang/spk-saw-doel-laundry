@@ -1,4 +1,3 @@
-```blade id="rly16v"
 <x-app-layout>
 
 <div class="p-6">
@@ -14,6 +13,12 @@
 
             @csrf
             @method('PUT')
+
+            @if($errors->any())
+            <div class="mb-4 bg-red-100 text-red-700 px-4 py-3 rounded-lg">
+                {{ $errors->first() }}
+            </div>
+            @endif
 
             <div class="mb-4">
 
@@ -66,6 +71,19 @@
             <div class="mb-6">
 
                 <label class="block mb-2 font-semibold">
+                    Periode
+                </label>
+
+                <input type="month"
+                    name="periode"
+                    value="{{ old('periode', $penilaian->periode) }}"
+                    class="w-full border rounded-lg p-3">
+
+            </div>
+
+            <div class="mb-6">
+
+                <label class="block mb-2 font-semibold">
                     Nilai
                 </label>
 
@@ -101,4 +119,3 @@
 </div>
 
 </x-app-layout>
-```

@@ -2,17 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\Request;
 use App\Services\SawService;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class LaporanController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $hasil = SawService::hitung();
+        $periode = SawService::periodeAktif($request->query('periode'));
 
-        $pdf = Pdf::loadView('laporan.pdf', compact('hasil'));
+        $hasil = SawService::hitung($periode);
 
-        return $pdf->download('laporan-ranking.pdf');
+        $pdf = Pdf::loadView('laporan.pdf', compact('hasil', 'periode'));
+
+        return $pdf->download('laporan-ranking-' . $periode . '.pdf');
     }
 }

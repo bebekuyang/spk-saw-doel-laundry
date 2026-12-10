@@ -2,18 +2,21 @@
 
 <div class="space-y-6">
 
-    <div class="flex items-center justify-between">
+    <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
             <h1 class="text-2xl font-bold text-slate-800">Data Penilaian</h1>
             <p class="text-sm text-slate-500 mt-1">Input dan kelola nilai kinerja karyawan per kriteria</p>
         </div>
-        <a href="{{ route('penilaian.create') }}"
-            class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow-sm transition-all duration-200">
+        <div class="flex items-center gap-3">
+            @include('partials.periode')
+            <a href="{{ route('penilaian.create', ['periode' => $periode]) }}"
+                class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow-sm transition-all duration-200">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
             </svg>
             Tambah Penilaian
-        </a>
+            </a>
+        </div>
     </div>
 
     @if(session('success'))
@@ -25,9 +28,19 @@
     </div>
     @endif
 
+    @if($jumlahNilai == 0)
+    <div class="bg-amber-50 border border-amber-200 text-amber-700 px-5 py-4 rounded-xl text-sm">
+        Belum ada penilaian untuk periode ini. Klik <span class="font-semibold">Tambah Penilaian</span> untuk mengisi.
+    </div>
+    @endif
+
     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-100">
-            <p class="text-sm text-slate-500 font-medium">Total <span class="font-bold text-slate-700">{{ count($penilaian) }}</span> data penilaian</p>
+            <p class="text-sm text-slate-500 font-medium">
+                <span class="font-bold text-slate-700">{{ count($karyawan) }}</span> karyawan
+                &middot; <span class="font-bold text-slate-700">{{ $jumlahNilai }}</span> nilai terisi
+                &middot; Periode <span class="font-semibold text-slate-700">{{ \Carbon\Carbon::createFromFormat('Y-m', $periode)->locale('id')->translatedFormat('F Y') }}</span>
+            </p>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
@@ -35,57 +48,49 @@
                     <tr class="bg-slate-50 border-b border-slate-100">
                         <th class="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">No</th>
                         <th class="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Karyawan</th>
-                        <th class="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Kriteria</th>
-                        <th class="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Nilai</th>
+                        @foreach($kriteria as $kr)
+                        <th class="text-center px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{{ $kr->nama_kriteria }}</th>
+                        @endforeach
                         <th class="text-center px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-50">
-                    @forelse($penilaian as $item)
-                    <tr class="hover:bg-slate-50/70 transition-colors duration-150">
+                    @forelse($karyawan as $k)
+                    <tr>
                         <td class="px-6 py-4 text-slate-400 font-medium">{{ $loop->iteration }}</td>
                         <td class="px-6 py-4">
                             <div class="flex items-center gap-3">
                                 <div class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0">
-                                    {{ strtoupper(substr($item->karyawan->nama_karyawan, 0, 1)) }}
+                                    {{ strtoupper(substr($k->nama_karyawan, 0, 1)) }}
                                 </div>
-                                <span class="font-semibold text-slate-800">{{ $item->karyawan->nama_karyawan }}</span>
+                                <span class="font-semibold text-slate-800">{{ $k->nama_karyawan }}</span>
                             </div>
                         </td>
-                        <td class="px-6 py-4">
-                            <span class="bg-blue-50 text-blue-700 text-xs font-semibold px-2.5 py-1 rounded-lg border border-blue-100">
-                                {{ $item->kriteria->nama_kriteria }}
-                            </span>
+                        @foreach($kriteria as $kr)
+                        @php $n = $nilai[$k->id][$kr->id] ?? null; @endphp
+                        <td class="px-6 py-4 text-center">
+                            @if($n === null)
+                                <span class="text-slate-300">&mdash;</span>
+                            @else
+                                <span class="text-lg font-bold text-slate-800">{{ $n }}</span>
+                            @endif
                         </td>
+                        @endforeach
                         <td class="px-6 py-4">
-                            <span class="text-lg font-bold text-slate-800">{{ $item->nilai }}</span>
-                        </td>
-                        <td class="px-6 py-4">
-                            <div class="flex items-center justify-center gap-2">
-                                <a href="{{ route('penilaian.edit', $item->id) }}"
+                            <div class="flex items-center justify-center">
+                                <a href="{{ route('penilaian.create', ['periode' => $periode, 'karyawan_id' => $k->id]) }}"
                                     class="inline-flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold px-3.5 py-2 rounded-lg border border-amber-200 transition">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                     </svg>
-                                    Edit
+                                    Isi / Edit
                                 </a>
-                                <form action="{{ route('penilaian.destroy', $item->id) }}" method="POST" class="inline-block">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" onclick="return confirm('Yakin ingin menghapus data penilaian ini?')"
-                                        class="inline-flex items-center gap-1.5 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold px-3.5 py-2 rounded-lg border border-red-200 transition">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                        </svg>
-                                        Hapus
-                                    </button>
-                                </form>
                             </div>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" class="px-6 py-16 text-center text-slate-400">Belum ada data penilaian.</td>
+                        <td colspan="{{ 3 + count($kriteria) }}" class="px-6 py-16 text-center text-slate-400">Belum ada data karyawan.</td>
                     </tr>
                     @endforelse
                 </tbody>
