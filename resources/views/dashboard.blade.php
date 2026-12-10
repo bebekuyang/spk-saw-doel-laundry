@@ -61,7 +61,7 @@
             <p class="text-sm text-stone-500 mt-1">Penilaian</p>
         </div>
 
-        <div class="bg-orange-500 rounded-2xl shadow-lg p-6 text-white">
+        <div class="relative overflow-hidden bg-orange-500 rounded-2xl shadow-lg p-6 text-white">
             <div class="flex items-center justify-between mb-4">
                 <div class="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center">
                     <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -71,8 +71,12 @@
                 </div>
                 <span class="text-xs font-semibold bg-white/20 px-2.5 py-1 rounded-full">#1 Ranking</span>
             </div>
-            <h2 class="text-xl font-extrabold truncate">{{ $hasil[0]['nama'] ?? '-' }}</h2>
-            <p class="text-sm text-orange-200 mt-1">Karyawan Terbaik</p>
+            <h2 class="text-xl font-extrabold truncate pr-24">{{ $hasil[0]['nama'] ?? '-' }}</h2>
+            <p class="text-sm text-orange-200 mt-1 pr-24">Karyawan Terbaik</p>
+
+            {{-- Piala 3D (kalau WebGL mati, area ini kosong saja) --}}
+            <div class="absolute right-4 bottom-4 w-24 h-24 rounded-full bg-white/15 pointer-events-none" aria-hidden="true"></div>
+            <div id="piala-3d" class="absolute right-3 bottom-3 w-28 h-28 pointer-events-none" aria-hidden="true"></div>
         </div>
 
     </div>
@@ -87,9 +91,12 @@
                     <p class="text-xs text-stone-400 mt-0.5">Perbandingan nilai akhir karyawan</p>
                 </div>
             </div>
-            <div style="height: 280px;">
+            <div id="grafik-3d"
+                 data-hasil="{{ json_encode(collect($hasil)->map(fn ($h) => ['nama' => $h['nama'], 'nilai' => $h['nilai']])->values()) }}"
+                 style="height: 460px; position: relative;">
                 <canvas id="rankingChart"></canvas>
             </div>
+            <p id="grafik-3d-info" class="text-[11px] text-stone-400 mt-2"></p>
         </div>
 
         <div class="xl:col-span-2 bg-white rounded-2xl shadow-sm border border-stone-100 p-6">
@@ -120,32 +127,38 @@
 
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{{-- Cadangan: kalau grafik 3D tidak bisa jalan (WebGL mati), pakai Chart.js 2D --}}
 <script>
-const ctx = document.getElementById('rankingChart');
-new Chart(ctx, {
-    type: 'bar',
-    data: {
-        labels: @json(collect($hasil)->pluck('nama')),
-        datasets: [{
-            label: 'Nilai SAW',
-            data: @json(collect($hasil)->pluck('nilai')),
-            backgroundColor: 'rgba(242, 107, 29, 0.15)',
-            borderColor: 'rgba(242, 107, 29, 0.9)',
-            borderWidth: 2,
-            borderRadius: 8,
-            borderSkipped: false,
-        }]
-    },
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-           y: { min: 0.8, max: 1, grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 11 }, color: '#94a3b8' } },
-            x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#94a3b8' } }
-        }
-    }
+window.addEventListener('grafik3d-gagal', function () {
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+    s.onload = function () {
+        new Chart(document.getElementById('rankingChart'), {
+            type: 'bar',
+            data: {
+                labels: @json(collect($hasil)->pluck('nama')),
+                datasets: [{
+                    label: 'Nilai SAW',
+                    data: @json(collect($hasil)->pluck('nilai')),
+                    backgroundColor: 'rgba(242, 107, 29, 0.15)',
+                    borderColor: 'rgba(242, 107, 29, 0.9)',
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { min: 0.8, max: 1, grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 11 }, color: '#94a3b8' } },
+                    x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#94a3b8' } }
+                }
+            }
+        });
+    };
+    document.head.appendChild(s);
 });
 </script>
 

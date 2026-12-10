@@ -4,6 +4,9 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const TAU = Math.PI * 2;
 const POSE_AWAL = -0.4; // sudut pandang awal (agak miring biar kelihatan 3D)
+const PITCH_AWAL = 0; // kemiringan atas-bawah awal
+const PITCH_MIN = -0.35; // batas geser ke bawah
+const PITCH_MAX = 0.7; // batas geser ke atas
 
 function bahan(warna, opsi = {}) {
     return new THREE.MeshStandardMaterial({
@@ -298,8 +301,11 @@ export function mulaiMesinCuci(host) {
     // ---------- interaksi ----------
     let dragging = false;
     let lastX = 0;
+    let lastY = 0;
     let rotY = POSE_AWAL;
     let velY = 0;
+    let rotX = PITCH_AWAL;
+    let velX = 0;
     let lepasAt = 0;
     let tiltY = 0;
     let tiltX = 0;
@@ -309,7 +315,9 @@ export function mulaiMesinCuci(host) {
     canvas.addEventListener("pointerdown", (e) => {
         dragging = true;
         lastX = e.clientX;
+        lastY = e.clientY;
         velY = 0;
+        velX = 0;
         canvas.style.cursor = "grabbing";
         try {
             canvas.setPointerCapture(e.pointerId);
@@ -319,9 +327,17 @@ export function mulaiMesinCuci(host) {
     canvas.addEventListener("pointermove", (e) => {
         if (!dragging) return;
         const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
         lastX = e.clientX;
+        lastY = e.clientY;
         rotY += dx * 0.012;
         velY = dx * 0.012;
+
+        // geser atas-bawah (di layar sentuh dilewati supaya halaman tetap bisa di-scroll)
+        if (e.pointerType !== "touch") {
+            rotX = Math.max(PITCH_MIN, Math.min(PITCH_MAX, rotX + dy * 0.01));
+            velX = dy * 0.01;
+        }
     });
 
     const lepas = () => {
@@ -389,6 +405,14 @@ export function mulaiMesinCuci(host) {
                     POSE_AWAL + Math.round((rotY - POSE_AWAL) / TAU) * TAU;
                 rotY += (target - rotY) * Math.min(1, dt * 2.2);
             }
+
+            // putaran atas-bawah: inertia lalu kembali ke posisi awal
+            rotX = Math.max(PITCH_MIN, Math.min(PITCH_MAX, rotX + velX));
+            velX *= 0.94;
+
+            if (t - lepasAt > 2.2 && Math.abs(velX) < 0.002) {
+                rotX += (PITCH_AWAL - rotX) * Math.min(1, dt * 2.2);
+            }
         }
 
         const ayun = calm ? 0 : Math.sin(t * 0.7) * 0.14;
@@ -396,7 +420,7 @@ export function mulaiMesinCuci(host) {
         tiltX += (tgtX - tiltX) * Math.min(1, dt * 4);
 
         mesin.rotation.y = rotY + ayun + tiltY;
-        mesin.rotation.x = tiltX;
+        mesin.rotation.x = rotX + tiltX;
 
         // baju berputar searah jarum jam
         if (!calm) {
