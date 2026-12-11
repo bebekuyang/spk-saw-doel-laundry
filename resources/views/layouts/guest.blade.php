@@ -45,6 +45,14 @@
         .stat-number span { font-weight: 600; }
         .stat-label { font-size: 12px; opacity: .95; }
 
+        /* mesin cuci 3D di panel kiri (kartu krem supaya mesin oranye tidak nyaru dengan panel) */
+        .panel-left > .machine-login { position: absolute; top: 16px; right: 12px; width: 152px; padding: 6px; background: var(--peach); border-radius: 24px; box-shadow: 0 0 0 5px rgba(255,255,255,.35), 0 10px 22px rgba(207,84,16,.28); z-index: 1; }
+        .machine-login-host { width: 100%; aspect-ratio: 360 / 430; }
+        .machine-login-host svg { width: 100%; height: 100%; display: block; }
+        .drum { transform-origin: 180px 252px; animation: spin 14s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) { .drum { animation: none; } }
+
         /* panel kanan */
         .panel-right { background: #fff; border-radius: 0 28px 28px 0; padding: 40px 36px; display: flex; align-items: center; box-shadow: 0 18px 40px rgba(207,84,16,.12); }
         .form-wrap { width: 100%; }
@@ -80,6 +88,11 @@
         .form-footer { margin-top: 24px; text-align: center; font-size: 13px; color: var(--denim-soft); }
         .error-msg { display: block; margin-top: 6px; font-size: 13px; font-weight: 600; color: #C0341D; }
         .session-status { background: #E8F6EC; color: #1F7A3E; border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 600; margin-bottom: 16px; }
+
+        /* kartu mesin disembunyikan di layar sempit supaya tidak menabrak teks */
+        @media (max-width: 860px) {
+            .panel-left > .machine-login { display: none; }
+        }
 
         @media (max-width: 700px) {
             .page-wrapper { grid-template-columns: 1fr; padding: 20px 16px; }
@@ -118,6 +131,42 @@
                 <div class="stat-card">
                     <div class="stat-number"><span>SAW</span></div>
                     <div class="stat-label">Metode</div>
+                </div>
+            </div>
+
+            <div class="machine-login">
+                <div id="mesin-3d" class="machine-login-host">
+                    <svg viewBox="0 0 360 430" role="img" aria-label="Ilustrasi mesin cuci">
+                        <rect x="30" y="396" width="34" height="22" rx="6" fill="#CF5410"/>
+                        <rect x="296" y="396" width="34" height="22" rx="6" fill="#CF5410"/>
+                        <rect x="20" y="20" width="320" height="386" rx="32" fill="#F26B1D"/>
+                        <rect x="20" y="20" width="320" height="92" rx="32" fill="#CF5410"/>
+                        <rect x="20" y="80" width="320" height="32" fill="#CF5410"/>
+                        <circle cx="70" cy="66" r="16" fill="#FFF0E3"/>
+                        <rect x="66" y="52" width="8" height="14" rx="3" fill="#1F2D4A"/>
+                        <circle cx="116" cy="66" r="16" fill="#FFF0E3"/>
+                        <rect x="112" y="52" width="8" height="14" rx="3" fill="#1F2D4A" transform="rotate(50 116 66)"/>
+                        <rect x="206" y="48" width="104" height="36" rx="10" fill="#1F2D4A"/>
+                        <circle cx="224" cy="66" r="5" fill="#FFC93C"/>
+                        <rect x="238" y="62" width="60" height="8" rx="4" fill="#BFE0FF"/>
+                        <circle cx="180" cy="252" r="118" fill="#FFF0E3"/>
+                        <circle cx="180" cy="252" r="104" fill="#1F2D4A"/>
+                        <circle cx="180" cy="252" r="92" fill="#BFE0FF"/>
+                        <clipPath id="porthole-login"><circle cx="180" cy="252" r="92"/></clipPath>
+                        <g clip-path="url(#porthole-login)">
+                            <g class="drum">
+                                <rect x="118" y="200" width="70" height="46" rx="12" fill="#FFFFFF"/>
+                                <rect x="176" y="268" width="74" height="42" rx="12" fill="#FFC93C"/>
+                                <rect x="126" y="276" width="52" height="40" rx="12" fill="#F26B1D"/>
+                                <rect x="196" y="204" width="56" height="44" rx="12" fill="#FFFFFF" opacity=".9"/>
+                                <circle cx="160" cy="236" r="9" fill="#FFFFFF" opacity=".75"/>
+                                <circle cx="218" cy="262" r="6" fill="#FFFFFF" opacity=".75"/>
+                                <circle cx="146" cy="296" r="5" fill="#FFFFFF" opacity=".75"/>
+                                <circle cx="236" cy="228" r="7" fill="#FFFFFF" opacity=".75"/>
+                            </g>
+                            <path d="M120 200 A92 92 0 0 1 200 162" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" fill="none" opacity=".55"/>
+                        </g>
+                    </svg>
                 </div>
             </div>
         </div>

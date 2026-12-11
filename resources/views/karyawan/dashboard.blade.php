@@ -23,7 +23,8 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
         <div class="bg-white rounded-2xl border border-stone-100 shadow-sm p-6 flex items-center gap-5">
-            <div class="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center shrink-0">
+            <div id="medali-3d" data-ranking="{{ $ranking }}"
+                 class="{{ is_numeric($ranking) ? 'w-24 h-28' : 'w-14 h-14' }} bg-orange-50 rounded-2xl flex items-center justify-center shrink-0">
                 <svg class="w-7 h-7 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />

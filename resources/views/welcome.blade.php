@@ -192,7 +192,6 @@
                         </g>
                     </svg>
                 </div>
-                <p class="machine-hint">Geser untuk memutar mesin cuci</p>
             </div>
         </section>
 
@@ -264,7 +263,7 @@
     <footer class="footer">
         <div class="wrap">
             <span>&copy; {{ date('Y') }} Doel Laundry. Semua hak dilindungi.</span>
-            <span>Sistem penunjang keputusan dengan metode SAW</span>
+            <span>Sistem penunjang keputusan dengan metode SAW</span>npm run build
         </div>
     </footer>
 </body>

@@ -33,6 +33,9 @@
 
     {{-- Podium Top 3 --}}
     @if(count($hasil) >= 3)
+    <div id="podium-3d"
+         data-hasil="{{ json_encode(collect($hasil)->take(3)->map(fn ($h) => ['nama' => $h->nama, 'nilai' => (float) $h->hasil_akhir])->values()) }}">
+    {{-- Cadangan: kartu biasa, dipakai kalau WebGL tidak tersedia --}}
     <div class="grid grid-cols-3 gap-4">
         <div class="bg-white rounded-2xl border border-stone-100 shadow-sm p-6 text-center flex flex-col items-center mt-8">
             <div class="text-3xl mb-3">🥈</div>
@@ -52,6 +55,7 @@
             <p class="text-xs text-stone-500 mt-1">Ranking #3</p>
             <p class="text-xl font-extrabold text-stone-700 mt-2">{{ number_format($hasil[2]->hasil_akhir, 4) }}</p>
         </div>
+    </div>
     </div>
     @endif
 
