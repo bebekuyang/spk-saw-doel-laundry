@@ -6,11 +6,10 @@ window.Alpine = Alpine;
 
 Alpine.start();
 
-// Mesin cuci 3D di halaman depan dan halaman login
-// (dimuat hanya kalau elemennya ada dan sedang tampil)
+// Mesin cuci 3D di halaman depan (dimuat hanya kalau elemennya ada)
 const mesin3d = document.getElementById("mesin-3d");
 
-if (mesin3d && mesin3d.offsetParent !== null) {
+if (mesin3d) {
     import("./mesin-cuci.js")
         .then((modul) => {
             const berhasil = modul.mulaiMesinCuci(mesin3d);
@@ -72,17 +71,17 @@ if (piala3d) {
         });
 }
 
-// Medali 3D di kartu "Ranking Anda" dashboard karyawan
-const medali3d = document.getElementById("medali-3d");
+// Donat 3D komposisi bobot di halaman kriteria (dimuat hanya kalau elemennya ada)
+const donat3d = document.getElementById("donat-3d");
 
-if (medali3d) {
-    import("./medali-3d.js")
+if (donat3d) {
+    import("./donat-3d.js")
         .then((modul) => {
-            if (!modul.mulaiMedali3d(medali3d)) {
-                console.warn("Medali 3D tidak jalan, pakai ikon biasa.");
+            if (!modul.mulaiDonat3d(donat3d)) {
+                console.warn("Donat 3D tidak jalan, pakai bar biasa.");
             }
         })
         .catch((error) => {
-            console.error("Medali 3D gagal dimuat:", error);
+            console.error("Donat 3D gagal dimuat:", error);
         });
 }

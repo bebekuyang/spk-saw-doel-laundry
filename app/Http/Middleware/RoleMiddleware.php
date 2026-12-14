@@ -17,7 +17,15 @@ class RoleMiddleware
             return redirect('/login');
         }
 
-        if (!in_array(auth()->user()->role, $roles)) {
+        $role = auth()->user()->role;
+
+        if (!in_array($role, $roles)) {
+
+            // Salah masuk pintu dashboard: arahkan ke dashboard sesuai peran
+            if ($request->is('dashboard', 'dashboard-karyawan')) {
+
+                return redirect($role === 'admin' ? '/dashboard' : '/dashboard-karyawan');
+            }
 
             abort(403);
         }

@@ -1,14 +1,19 @@
 <x-app-layout>
 
+@php
+    $totalBobot = $kriteria->sum('bobot');
+    $bobotPas = abs($totalBobot - 100) < 0.0001;
+@endphp
+
 <div class="space-y-6">
 
     <div class="flex items-center justify-between">
         <div>
-            <h1 class="text-2xl font-bold text-slate-800">Data Kriteria</h1>
-            <p class="text-sm text-slate-500 mt-1">Kelola bobot dan atribut kriteria penilaian SAW</p>
+            <h1 class="text-2xl font-bold text-stone-800">Data Kriteria</h1>
+            <p class="text-sm text-stone-500 mt-1">Kelola bobot dan atribut kriteria penilaian SAW</p>
         </div>
         <a href="{{ route('kriteria.create') }}"
-            class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow-sm transition-all duration-200">
+            class="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold px-5 py-2.5 rounded-xl shadow-sm transition-all duration-200">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
             </svg>
@@ -25,33 +30,47 @@
     </div>
     @endif
 
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-        <div class="px-6 py-4 border-b border-slate-100">
-            <p class="text-sm text-slate-500 font-medium">Total <span class="font-bold text-slate-700">{{ count($kriteria) }}</span> kriteria terdaftar</p>
+    @if(count($kriteria) > 0)
+        @if($bobotPas)
+        <div class="flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-700 px-5 py-3 rounded-xl text-sm">
+            <span class="font-bold">Total bobot {{ $totalBobot + 0 }}%</span>
+            <span>Bobot sudah pas 100%.</span>
+        </div>
+        @else
+        <div class="flex items-center gap-3 bg-amber-50 border border-amber-200 text-amber-800 px-5 py-3 rounded-xl text-sm">
+            <span class="font-bold">Total bobot {{ round($totalBobot, 2) + 0 }}%</span>
+            <span>Belum 100%. Perhitungan tetap berjalan karena bobot dinormalisasi, tetapi sebaiknya total dibuat 100%.</span>
+        </div>
+        @endif
+    @endif
+
+    <div class="bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden">
+        <div class="px-6 py-4 border-b border-stone-100">
+            <p class="text-sm text-stone-500 font-medium">Total <span class="font-bold text-stone-700">{{ count($kriteria) }}</span> kriteria terdaftar</p>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead>
-                    <tr class="bg-slate-50 border-b border-slate-100">
-                        <th class="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">No</th>
-                        <th class="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Kode</th>
-                        <th class="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Nama Kriteria</th>
-                        <th class="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Bobot</th>
-                        <th class="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Atribut</th>
-                        <th class="text-center px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Aksi</th>
+                    <tr class="bg-stone-50 border-b border-stone-100">
+                        <th class="text-left px-6 py-4 text-xs font-semibold text-stone-500 uppercase tracking-wider">No</th>
+                        <th class="text-left px-6 py-4 text-xs font-semibold text-stone-500 uppercase tracking-wider">Kode</th>
+                        <th class="text-left px-6 py-4 text-xs font-semibold text-stone-500 uppercase tracking-wider">Nama Kriteria</th>
+                        <th class="text-left px-6 py-4 text-xs font-semibold text-stone-500 uppercase tracking-wider">Bobot</th>
+                        <th class="text-left px-6 py-4 text-xs font-semibold text-stone-500 uppercase tracking-wider">Atribut</th>
+                        <th class="text-center px-6 py-4 text-xs font-semibold text-stone-500 uppercase tracking-wider">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-50">
+                <tbody class="divide-y divide-stone-50">
                     @forelse($kriteria as $item)
-                    <tr class="hover:bg-slate-50/70 transition-colors duration-150">
-                        <td class="px-6 py-4 text-slate-400 font-medium">{{ $loop->iteration }}</td>
+                    <tr class="hover:bg-stone-50/70 transition-colors duration-150">
+                        <td class="px-6 py-4 text-stone-400 font-medium">{{ $loop->iteration }}</td>
                         <td class="px-6 py-4">
-                            <span class="bg-slate-100 text-slate-700 text-xs font-mono font-semibold px-2.5 py-1 rounded-lg">{{ $item->kode_kriteria }}</span>
+                            <span class="bg-stone-100 text-stone-700 text-xs font-mono font-semibold px-2.5 py-1 rounded-lg">{{ $item->kode_kriteria }}</span>
                         </td>
-                        <td class="px-6 py-4 font-semibold text-slate-800">{{ $item->nama_kriteria }}</td>
+                        <td class="px-6 py-4 font-semibold text-stone-800">{{ $item->nama_kriteria }}</td>
 
                         <td class="px-6 py-4">
-                            <span class="inline-flex items-center justify-center min-w-[52px] bg-indigo-50 text-indigo-700 text-sm font-bold px-3 py-1.5 rounded-lg border border-indigo-100">
+                            <span class="inline-flex items-center justify-center min-w-[52px] bg-orange-50 text-orange-700 text-sm font-bold px-3 py-1.5 rounded-lg border border-orange-100">
                                 {{ $item->bobot }}%
                             </span>
                         </td>
@@ -93,7 +112,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="px-6 py-16 text-center text-slate-400">Belum ada data kriteria.</td>
+                        <td colspan="6" class="px-6 py-16 text-center text-stone-400">Belum ada data kriteria.</td>
                     </tr>
                     @endforelse
                 </tbody>
